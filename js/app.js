@@ -3,8 +3,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     // 0. CONFIGURACIÓN
     // ==========================================
-    const DATOS_USUARIO = { nombre: 'DIEGO', dni: '00000000' };
-
     const CLAVE_REGISTROS = 'control_extras_registros';
     const CLAVE_CONFIG = 'control_extras_config';
     const MESES = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SETIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
@@ -13,6 +11,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const $ = (id) => document.getElementById(id);
 
+    const lblSaludo = $('lblSaludo');
+    const inputNombre = $('inputNombre');
+    const inputDni = $('inputDni');
     const inputBasico = $('inputBasico');
     const selectAsignacion = $('selectAsignacion');
     const grupoMontoAsignacion = $('grupoMontoAsignacion');
@@ -37,8 +38,16 @@ document.addEventListener('DOMContentLoaded', () => {
         registros = [];
     }
 
+    function actualizarSaludo() {
+        if (!lblSaludo) return;
+        const nombre = inputNombre ? inputNombre.value.trim() : '';
+        lblSaludo.textContent = nombre ? `¡Hola ${nombre}!` : '¡Hola!';
+    }
+
     function guardarConfig() {
         const config = {
+            nombre: inputNombre ? inputNombre.value : '',
+            dni: inputDni ? inputDni.value : '',
             basico: inputBasico.value,
             asignacion: selectAsignacion.value,
             montoAsignacion: inputMontoAsignacion.value,
@@ -49,11 +58,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function aplicarConfig(config) {
         if (!config) return;
+        if (inputNombre) inputNombre.value = config.nombre ?? '';
+        if (inputDni) inputDni.value = config.dni ?? '';
         inputBasico.value = config.basico ?? inputBasico.value;
         selectAsignacion.value = config.asignacion ?? 'no';
         inputMontoAsignacion.value = config.montoAsignacion ?? inputMontoAsignacion.value;
         inputMultiplicadorFeriado.value = config.multiplicador ?? inputMultiplicadorFeriado.value;
         grupoMontoAsignacion.style.display = selectAsignacion.value === 'si' ? 'block' : 'none';
+        actualizarSaludo();
     }
 
     try {
@@ -290,6 +302,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if ($('lblHorasFeriado')) $('lblHorasFeriado').textContent = `${tFer.toFixed(1)} h`;
     }
 
+    if (inputDni) {
+        inputDni.addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8);
+        });
+    }
+
     if (selectAsignacion) {
         selectAsignacion.addEventListener('change', () => {
             grupoMontoAsignacion.style.display = selectAsignacion.value === 'si' ? 'block' : 'none';
@@ -298,9 +316,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    [inputBasico, inputMontoAsignacion, inputMultiplicadorFeriado].forEach((el) => {
+    [inputNombre, inputDni, inputBasico, inputMontoAsignacion, inputMultiplicadorFeriado].forEach((el) => {
         if (el) {
             el.addEventListener('input', () => {
+                actualizarSaludo();
                 guardarConfig();
                 recalcularTodo();
             });
@@ -323,6 +342,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const [anio, mes] = selectMes.value.split('-').map(Number);
         const totalDias = new Date(anio, mes, 0).getDate();
         const td = 'style="text-align:center;"';
+        const nombreUsuario = (inputNombre ? inputNombre.value.trim() : '') || 'SIN NOMBRE';
+        const dniUsuario = (inputDni ? inputDni.value.trim() : '') || '--------';
         let sumaHoras = 0;
         let filas = '';
 
@@ -348,8 +369,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     <th colspan="6">REGISTRO Y CONTROL DE HORAS EXTRAS - DEL 01 AL ${totalDias} DE ${MESES[mes - 1]} DEL ${anio}</th>
                 </tr>
                 <tr style="font-weight:bold;">
-                    <td colspan="4">APELLIDOS Y NOMBRES: ${esc(DATOS_USUARIO.nombre)}</td>
-                    <td colspan="2">DNI: ${esc(DATOS_USUARIO.dni)}</td>
+                    <td colspan="4">APELLIDOS Y NOMBRES: ${esc(nombreUsuario.toUpperCase())}</td>
+                    <td colspan="2">DNI: ${esc(dniUsuario)}</td>
                 </tr>
                 <tr style="background-color:#f1f3f5; font-weight:bold; text-align:center;">
                     <th>FECHA</th><th>ZONA -BASE</th><th>HORARIO NORMAL</th><th>HORARIO EXTRA EN ZONA</th><th>TOTAL DE HORAS EXTRAS</th><th>OBSERVACIÓN</th>

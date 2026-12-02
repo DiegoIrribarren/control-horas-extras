@@ -13,7 +13,7 @@
         <div class="logo-app">CONTROL EXTRAS</div>
         <div class="header-derecha">
             <a href="casos.html" class="btn-ir-casos">Casos / Bono →</a>
-            <div class="usuario-saludo">¡Hola Diego Augusto!</div>
+            <div class="usuario-saludo" id="lblSaludo">¡Hola Diego Augusto!</div>
         </div>
     </header>
 
@@ -153,9 +153,19 @@
         <!-- Sección 4: Mis datos de pago -->
         <section>
             <details>
-                <summary style="font-weight: 600; cursor: pointer;">Mis datos de pago</summary>
+                <summary style="font-weight: 600; cursor: pointer;">Mis datos personales y de pago</summary>
 
                 <div style="margin-top: 10px;">
+                    <label for="inputNombre">Apellidos y Nombres</label>
+                    <input type="text" id="inputNombre" placeholder="Ej. VASQUEZ IRRIBARREN DIEGO AUGUSTO">
+                </div>
+
+                <div>
+                    <label for="inputDni">DNI</label>
+                    <input type="text" id="inputDni" placeholder="Ej. 45866530" maxlength="8" inputmode="numeric">
+                </div>
+
+                <div>
                     <label for="inputBasico">Sueldo básico (S/)</label>
                     <input type="number" id="inputBasico" value="1850" min="0" step="0.01">
                 </div>
