@@ -208,8 +208,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================
-    // 5. TABLA Y RESUMEN
+    // 5. TABLA, MESES Y RESUMEN
     // ==========================================
+    function poblarSelectMeses() {
+        if (!selectMes) return;
+
+        const valorPrevio = selectMes.value;
+        const fechaInicio = new Date(2026, 9, 1); // octubre 2026
+        const hoy = new Date();
+        const fechaFin = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+
+        const opciones = [];
+        const cursor = new Date(fechaFin);
+
+        while (cursor >= fechaInicio) {
+            const anio = cursor.getFullYear();
+            const mesIdx = cursor.getMonth();
+            const value = `${anio}-${String(mesIdx + 1).padStart(2, '0')}`;
+            const texto = `${MESES[mesIdx].toLowerCase()} ${anio}`;
+            opciones.push({ value, texto });
+            cursor.setMonth(cursor.getMonth() - 1);
+        }
+
+        selectMes.innerHTML = opciones
+            .map((op) => `<option value="${op.value}">${op.texto}</option>`)
+            .join('');
+
+        const mesActual = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+        if (valorPrevio && opciones.some((op) => op.value === valorPrevio)) {
+            selectMes.value = valorPrevio;
+        } else if (opciones.some((op) => op.value === mesActual)) {
+            selectMes.value = mesActual;
+        }
+    }
+
     function guardarYActualizar() {
         localStorage.setItem(CLAVE_REGISTROS, JSON.stringify(registros));
         recalcularTodo();
@@ -483,5 +515,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     // 8. INICIO
     // ==========================================
+    poblarSelectMeses();
     recalcularTodo();
 });
